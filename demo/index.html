@@ -1,0 +1,932 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>東京力車 AI メール返信システム デモ</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --gold: #c9a55a;
+      --gold-light: #e8c97a;
+      --dark: #0d0d0d;
+      --dark2: #161616;
+      --dark3: #1e1e1e;
+      --dark4: #272727;
+      --border: #2e2e2e;
+      --text: #e8e8e8;
+      --text-muted: #888;
+      --green: #2ecc71;
+      --red: #e74c3c;
+      --blue: #4a9eff;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", sans-serif;
+      background: var(--dark);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* ─── HEADER ─── */
+    header {
+      background: var(--dark2);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 32px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    header .logo {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--gold);
+      letter-spacing: 0.05em;
+    }
+    header .badge {
+      background: var(--gold);
+      color: #000;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 4px;
+      letter-spacing: 0.08em;
+    }
+    header .step-nav {
+      margin-left: auto;
+      display: flex;
+      gap: 8px;
+    }
+    header .step-btn {
+      background: none;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 6px 16px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 13px;
+      transition: all 0.2s;
+    }
+    header .step-btn.active {
+      border-color: var(--gold);
+      color: var(--gold);
+      background: rgba(201,165,90,0.08);
+    }
+
+    /* ─── SCREENS ─── */
+    .screen { display: none; }
+    .screen.active { display: flex; flex-direction: column; }
+
+    /* ─── DEMO 1 ─── */
+    #screen1 {
+      height: calc(100vh - 57px);
+    }
+    .demo1-body {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0;
+      flex: 1;
+      overflow: hidden;
+      height: 100%;
+    }
+    .panel {
+      display: flex;
+      flex-direction: column;
+      padding: 28px 32px;
+      overflow: hidden;
+    }
+    .panel-left { border-right: 1px solid var(--border); }
+    .panel-title {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      margin-bottom: 18px;
+    }
+
+    /* preset buttons */
+    .preset-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+    .preset-tab {
+      padding: 7px 14px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--dark3);
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 12px;
+      transition: all 0.2s;
+    }
+    .preset-tab:hover { border-color: var(--gold); color: var(--gold); }
+    .preset-tab.active {
+      border-color: var(--gold);
+      background: rgba(201,165,90,0.12);
+      color: var(--gold);
+      font-weight: 600;
+    }
+
+    /* email display */
+    .email-box {
+      flex: 1;
+      background: var(--dark3);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 20px;
+      overflow-y: auto;
+    }
+    .email-meta { margin-bottom: 16px; }
+    .email-meta .row {
+      display: flex;
+      gap: 8px;
+      font-size: 12px;
+      margin-bottom: 6px;
+    }
+    .email-meta .label { color: var(--text-muted); min-width: 52px; }
+    .email-meta .value { color: var(--text); }
+    .email-divider {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 14px 0;
+    }
+    .email-body { font-size: 14px; line-height: 1.8; color: var(--text); }
+
+    /* action bar */
+    .action-bar {
+      padding: 20px 32px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      background: var(--dark2);
+    }
+    .btn-primary {
+      padding: 12px 28px;
+      background: var(--gold);
+      color: #000;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+      letter-spacing: 0.03em;
+    }
+    .btn-primary:hover { background: var(--gold-light); }
+    .btn-primary:disabled {
+      background: var(--dark4);
+      color: var(--text-muted);
+      cursor: not-allowed;
+    }
+    .btn-secondary {
+      padding: 12px 28px;
+      background: none;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 14px;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: none;
+    }
+    .btn-secondary:hover { border-color: var(--gold); color: var(--gold); }
+    .btn-secondary.visible { display: block; }
+
+    /* AI response panel */
+    .ai-status {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+    .ai-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--text-muted);
+    }
+    .ai-dot.thinking {
+      background: var(--gold);
+      animation: pulse 0.8s ease-in-out infinite;
+    }
+    .ai-dot.done { background: var(--green); }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.8); }
+    }
+    .ai-status-text { font-size: 12px; color: var(--text-muted); }
+
+    .reply-box {
+      flex: 1;
+      background: var(--dark3);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 20px;
+      overflow-y: auto;
+      font-size: 14px;
+      line-height: 1.9;
+      color: var(--text);
+      position: relative;
+    }
+    .reply-placeholder {
+      color: var(--text-muted);
+      font-size: 13px;
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      text-align: center;
+    }
+    .cursor {
+      display: inline-block;
+      width: 2px;
+      height: 16px;
+      background: var(--gold);
+      margin-left: 1px;
+      vertical-align: text-bottom;
+      animation: blink 0.7s step-end infinite;
+    }
+    @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+
+    /* ─── DEMO 2: SLACK UI ─── */
+    #screen2 {
+      height: calc(100vh - 57px);
+    }
+    .slack-wrap {
+      display: flex;
+      height: 100%;
+    }
+
+    /* slack sidebar */
+    .slack-sidebar {
+      width: 220px;
+      background: #1a1d21;
+      border-right: 1px solid #2d2d2d;
+      display: flex;
+      flex-direction: column;
+      padding: 16px 0;
+      flex-shrink: 0;
+    }
+    .slack-workspace {
+      padding: 0 16px 16px;
+      border-bottom: 1px solid #2d2d2d;
+      margin-bottom: 12px;
+    }
+    .slack-workspace-name {
+      font-size: 15px;
+      font-weight: 700;
+      color: #fff;
+    }
+    .slack-workspace-sub { font-size: 11px; color: #888; margin-top: 2px; }
+    .slack-section-label {
+      padding: 6px 16px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #666;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+    .slack-channel {
+      padding: 6px 16px;
+      font-size: 13px;
+      color: #888;
+      cursor: pointer;
+      border-radius: 4px;
+      margin: 0 6px;
+    }
+    .slack-channel::before { content: "# "; }
+    .slack-channel:hover { background: rgba(255,255,255,0.06); color: #ccc; }
+    .slack-channel.active {
+      background: #4a154b;
+      color: #fff;
+      font-weight: 600;
+    }
+    .slack-channel.active::before { color: #e8c97a; }
+    .slack-channel.has-notif { color: #fff; font-weight: 600; }
+    .slack-channel.has-notif::after {
+      content: "1";
+      background: var(--red);
+      color: #fff;
+      font-size: 10px;
+      padding: 1px 5px;
+      border-radius: 10px;
+      float: right;
+    }
+
+    /* slack main */
+    .slack-main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      background: #1a1d21;
+    }
+    .slack-topbar {
+      padding: 14px 20px;
+      border-bottom: 1px solid #2d2d2d;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .slack-topbar-name { font-size: 15px; font-weight: 700; color: #fff; }
+    .slack-topbar-name::before { content: "# "; color: #888; }
+    .slack-topbar-desc { font-size: 12px; color: #888; }
+
+    .slack-messages {
+      flex: 1;
+      padding: 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    /* chat message */
+    .slack-msg {
+      display: flex;
+      gap: 12px;
+      padding: 6px 8px;
+      border-radius: 6px;
+    }
+    .slack-msg:hover { background: rgba(255,255,255,0.03); }
+    .slack-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 6px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+    }
+    .slack-avatar.bot { background: #4a154b; }
+    .slack-msg-content { flex: 1; }
+    .slack-msg-header { display: flex; align-items: baseline; gap: 8px; margin-bottom: 4px; }
+    .slack-msg-name { font-size: 14px; font-weight: 700; color: #fff; }
+    .slack-msg-name.bot { color: #e8c97a; }
+    .slack-msg-time { font-size: 11px; color: #666; }
+    .slack-msg-text {
+      font-size: 14px;
+      color: #d0d0d0;
+      line-height: 1.6;
+    }
+
+    /* slack bot message block */
+    .slack-block {
+      background: #222529;
+      border: 1px solid #3a3a3a;
+      border-left: 4px solid var(--gold);
+      border-radius: 6px;
+      padding: 16px;
+      margin-top: 8px;
+      max-width: 600px;
+    }
+    .slack-block-header {
+      font-size: 16px;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 12px;
+    }
+    .slack-block-fields {
+      display: flex;
+      gap: 24px;
+      margin-bottom: 12px;
+    }
+    .slack-block-field label {
+      font-size: 11px;
+      font-weight: 700;
+      color: #888;
+      display: block;
+      margin-bottom: 2px;
+    }
+    .slack-block-field span { font-size: 13px; color: #ccc; }
+    .slack-divider { border: none; border-top: 1px solid #3a3a3a; margin: 12px 0; }
+    .slack-block-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: #888;
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .slack-block-preview {
+      font-size: 13px;
+      color: #bbb;
+      line-height: 1.7;
+      white-space: pre-wrap;
+      background: #1a1d21;
+      border-radius: 4px;
+      padding: 12px;
+      margin-bottom: 14px;
+      max-height: 180px;
+      overflow-y: auto;
+    }
+    .slack-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .slack-btn {
+      padding: 8px 16px;
+      border-radius: 4px;
+      border: none;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .slack-btn-approve {
+      background: #2eb67d;
+      color: #fff;
+    }
+    .slack-btn-approve:hover { background: #25a36b; }
+    .slack-btn-edit {
+      background: #444;
+      color: #fff;
+    }
+    .slack-btn-edit:hover { background: #555; }
+    .slack-btn-reject {
+      background: none;
+      border: 1px solid #555;
+      color: #999;
+    }
+    .slack-btn-reject:hover { border-color: var(--red); color: var(--red); }
+
+    /* success state */
+    .slack-success {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 16px;
+      background: rgba(46,182,125,0.12);
+      border: 1px solid rgba(46,182,125,0.3);
+      border-radius: 6px;
+      margin-top: 8px;
+      max-width: 600px;
+    }
+    .slack-success-icon { font-size: 22px; }
+    .slack-success-text { font-size: 14px; color: #2eb67d; font-weight: 600; }
+    .slack-success-sub { font-size: 12px; color: #888; margin-top: 2px; }
+
+    /* slack input bar */
+    .slack-inputbar {
+      padding: 12px 20px;
+      border-top: 1px solid #2d2d2d;
+    }
+    .slack-input-box {
+      background: #222529;
+      border: 1px solid #3a3a3a;
+      border-radius: 8px;
+      padding: 10px 16px;
+      color: #666;
+      font-size: 14px;
+    }
+
+    /* ─── TRANSITIONS ─── */
+    .fade-in {
+      animation: fadeIn 0.4s ease-out forwards;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="logo">東京力車</div>
+  <div class="badge">AI DEMO</div>
+  <nav class="step-nav">
+    <button class="step-btn active" onclick="showScreen(1)">① AI返信文生成</button>
+    <button class="step-btn" onclick="showScreen(2)">② Slack承認フロー</button>
+  </nav>
+</header>
+
+<!-- ══════════════════════════════════════════════════
+     SCREEN 1: AI返信文生成
+══════════════════════════════════════════════════ -->
+<div id="screen1" class="screen active">
+  <div class="demo1-body">
+
+    <!-- LEFT: 受信メール -->
+    <div class="panel panel-left">
+      <div class="panel-title">受信メール</div>
+      <div class="preset-tabs">
+        <button class="preset-tab active" onclick="selectPreset(0)">📺 メディア撮影依頼</button>
+        <button class="preset-tab" onclick="selectPreset(1)">🏢 法人・団体予約</button>
+        <button class="preset-tab" onclick="selectPreset(2)">🌍 海外問い合わせ</button>
+      </div>
+      <div class="email-box">
+        <div class="email-meta">
+          <div class="row"><span class="label">From</span><span class="value" id="email-from"></span></div>
+          <div class="row"><span class="label">件名</span><span class="value" id="email-subject"></span></div>
+          <div class="row"><span class="label">日時</span><span class="value">2026年3月9日 10:32</span></div>
+        </div>
+        <hr class="email-divider" />
+        <div class="email-body" id="email-body"></div>
+      </div>
+    </div>
+
+    <!-- RIGHT: AI生成返信文 -->
+    <div class="panel panel-right">
+      <div class="ai-status">
+        <div class="ai-dot" id="ai-dot"></div>
+        <span class="ai-status-text" id="ai-status-text">メールを選択してAI返信文を生成してください</span>
+      </div>
+      <div class="reply-box" id="reply-box">
+        <div class="reply-placeholder" id="reply-placeholder">
+          ↑ 返信文を生成ボタンを押してください
+        </div>
+        <span id="reply-text"></span><span class="cursor" id="cursor" style="display:none"></span>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ACTION BAR -->
+  <div class="action-bar">
+    <button class="btn-primary" id="btn-generate" onclick="generateReply()">AI返信文を生成</button>
+    <button class="btn-secondary" id="btn-to-slack" onclick="goToSlack()">Slackに送信して承認を依頼 →</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════
+     SCREEN 2: Slack承認フロー
+══════════════════════════════════════════════════ -->
+<div id="screen2" class="screen">
+  <div class="slack-wrap">
+
+    <!-- SIDEBAR -->
+    <div class="slack-sidebar">
+      <div class="slack-workspace">
+        <div class="slack-workspace-name">東京力車</div>
+        <div class="slack-workspace-sub">● オンライン</div>
+      </div>
+      <div class="slack-section-label">チャンネル</div>
+      <div class="slack-channel">general</div>
+      <div class="slack-channel">現場連絡</div>
+      <div class="slack-channel active has-notif" id="sidebar-channel">メール対応</div>
+      <div class="slack-channel">メディア対応</div>
+      <div class="slack-channel">法人予約</div>
+    </div>
+
+    <!-- MAIN -->
+    <div class="slack-main">
+      <div class="slack-topbar">
+        <div>
+          <div class="slack-topbar-name">メール対応</div>
+          <div class="slack-topbar-desc">AIからのメール返信案 · バックオフィスメンバー</div>
+        </div>
+      </div>
+
+      <div class="slack-messages" id="slack-messages">
+
+        <!-- 既存メッセージ（背景として） -->
+        <div class="slack-msg">
+          <div class="slack-avatar" style="background:#444;font-size:14px;color:#aaa;">木</div>
+          <div class="slack-msg-content">
+            <div class="slack-msg-header">
+              <span class="slack-msg-name">木下</span>
+              <span class="slack-msg-time">10:15</span>
+            </div>
+            <div class="slack-msg-text">今日の午後の予約確認しました！</div>
+          </div>
+        </div>
+
+        <div class="slack-msg">
+          <div class="slack-avatar" style="background:#444;font-size:14px;color:#aaa;">西</div>
+          <div class="slack-msg-content">
+            <div class="slack-msg-header">
+              <span class="slack-msg-name">西尾</span>
+              <span class="slack-msg-time">10:18</span>
+            </div>
+            <div class="slack-msg-text">ありがとう！よろしくお願いします 🙏</div>
+          </div>
+        </div>
+
+        <!-- AI Bot notification（動的に挿入） -->
+        <div id="slack-bot-msg" style="display:none;" class="slack-msg fade-in">
+          <div class="slack-avatar bot">🤖</div>
+          <div class="slack-msg-content">
+            <div class="slack-msg-header">
+              <span class="slack-msg-name bot">AI Worker Bot</span>
+              <span class="slack-msg-time">10:32</span>
+            </div>
+            <div class="slack-msg-text">新しい問い合わせメールが届きました。返信案を確認してください。</div>
+            <div class="slack-block" id="slack-block">
+              <div class="slack-block-header">📩 新しい問い合わせ</div>
+              <div class="slack-block-fields">
+                <div class="slack-block-field">
+                  <label>FROM</label>
+                  <span id="slack-from"></span>
+                </div>
+                <div class="slack-block-field">
+                  <label>件名</label>
+                  <span id="slack-subject"></span>
+                </div>
+              </div>
+              <hr class="slack-divider" />
+              <div class="slack-block-label">🤖 AI返信案</div>
+              <div class="slack-block-preview" id="slack-preview"></div>
+              <div class="slack-actions" id="slack-actions">
+                <button class="slack-btn slack-btn-approve" onclick="approveEmail()">✅ 承認して送信</button>
+                <button class="slack-btn slack-btn-edit" onclick="editEmail()">✏️ 編集</button>
+                <button class="slack-btn slack-btn-reject" onclick="rejectEmail()">❌ 却下</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="slack-inputbar">
+        <div class="slack-input-box">#メール対応 にメッセージを送信する</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  // ─── DATA ───
+  const presets = [
+    {
+      from: "田中 裕一 <tanaka@nhk-produce.co.jp>",
+      subject: "人力車の撮影取材のご相談",
+      body: `田中様
+
+突然のご連絡、大変失礼いたします。
+NHK制作部の田中と申します。
+
+このたび、浅草の魅力を特集する番組の制作にあたり、
+東京力車様の人力車にご協力いただけないかと思いご連絡させていただきました。
+
+撮影は来月中旬を予定しており、所要時間は半日程度を見込んでおります。
+ご協力いただける場合、詳細についてご相談させてください。
+
+何卒よろしくお願いいたします。`,
+      reply: `田中様
+
+この度は東京力車にご連絡いただき、誠にありがとうございます。
+NHK様からのご依頼、大変光栄に思います！
+
+弊社として、メディアへのご協力は全面的に行わせていただいております。
+撮影のご協力費についても、宣伝効果を踏まえ無償にて対応させていただいておりますので、どうかお気兼ねなくお申し付けください。
+
+浅草の人力車文化をより多くの方に知っていただける機会をいただけるとのこと、心より嬉しく思います。
+
+撮影日程・内容について、ぜひ詳細をお聞かせください。スケジュール調整含め、最大限ご対応させていただきます。こういった機会は弊社にとっても非常に大切にしているものですので、全力でお力添えします。
+
+ご連絡お待ちしております。どうぞよろしくお願いいたします！
+
+東京力車
+西尾竜太`
+    },
+    {
+      from: "山田 健太 <yamada@company-abc.co.jp>",
+      subject: "社員旅行での人力車体験について",
+      body: `ご担当者様
+
+お世話になっております。
+株式会社ABCコンサルティング 総務部の山田と申します。
+
+来月に予定しております社員旅行（浅草観光）にて、
+人力車体験を検討しております。
+
+参加人数は約20名を予定しております。
+料金・スケジュール・コース内容についてお教えいただけますでしょうか。
+
+ご多忙のところ恐れ入りますが、よろしくお願いいたします。`,
+      reply: `山田様
+
+お問い合わせいただき、誠にありがとうございます！
+社員旅行で人力車体験をご検討いただけているとのこと、大変嬉しく思います。
+
+20名様のご要望、もちろん対応可能でございます。
+浅草の街並みをじっくりとご体験いただけるよう、コースのご提案からお時間の調整まで、御社のご要望に合わせてカスタマイズいたします。
+
+皆様に「来て良かった」と心から思っていただけるよう、精一杯おもてなしさせていただく所存です。
+
+つきましては、下記についてお聞かせいただけますでしょうか。
+・ご希望の日程（第1候補・第2候補）
+・出発・集合場所のご希望
+・所要時間のご希望
+
+ご確認いただき次第、詳細なお見積もりとコースプランをご提案いたします。
+ご一緒できることを楽しみにしております！
+
+東京力車
+西尾竜太`
+    },
+    {
+      from: "John Smith <john.smith@gmail.com>",
+      subject: "Rickshaw tour inquiry for family visit",
+      body: `Hello,
+
+I'm planning to visit Tokyo next month with my family (2 adults and 2 children, ages 8 and 10) and would love to experience a rickshaw tour in Asakusa.
+
+Could you please let me know about your available tour options, pricing, and how to make a reservation?
+
+We're very excited about this experience!
+
+Best regards,
+John Smith`,
+      reply: `Dear Mr. Smith,
+
+Thank you so much for reaching out to Tokyo Rikisha!
+
+We would be absolutely delighted to welcome you and your family for a rickshaw experience in Asakusa. Nothing brings us more joy than sharing the beauty of this historic neighborhood with visitors from around the world.
+
+For a family of 4 (2 adults + 2 children), we recommend our Family Course — a 30 to 60 minute ride through the most iconic spots, including Senso-ji Temple, Nakamise shopping street, and the scenic riverside. Our rickshaw pullers will guide you with stories and local insights along the way.
+
+We customize every tour to match your family's pace and interests. If your children have favorite things they'd love to see, just let us know!
+
+Could you please share your preferred date and any specific time preferences? We'll confirm availability right away and send you a detailed proposal.
+
+We look forward to making your Tokyo visit truly unforgettable!
+
+Warm regards,
+Nishio
+Tokyo Rikisha`
+    }
+  ];
+
+  let currentPreset = 0;
+  let generated = false;
+
+  // ─── SCREEN SWITCH ───
+  function showScreen(n) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.step-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('screen' + n).classList.add('active');
+    document.querySelectorAll('.step-btn')[n - 1].classList.add('active');
+  }
+
+  // ─── PRESET SELECT ───
+  function selectPreset(i) {
+    currentPreset = i;
+    document.querySelectorAll('.preset-tab').forEach((t, idx) => {
+      t.classList.toggle('active', idx === i);
+    });
+    const p = presets[i];
+    document.getElementById('email-from').textContent = p.from;
+    document.getElementById('email-subject').textContent = p.subject;
+    document.getElementById('email-body').textContent = p.body;
+
+    // reset reply
+    document.getElementById('reply-text').textContent = '';
+    document.getElementById('reply-placeholder').style.display = 'block';
+    document.getElementById('cursor').style.display = 'none';
+    document.getElementById('ai-dot').className = 'ai-dot';
+    document.getElementById('ai-status-text').textContent = 'メールを選択してAI返信文を生成してください';
+    document.getElementById('btn-to-slack').classList.remove('visible');
+    document.getElementById('btn-generate').disabled = false;
+    generated = false;
+  }
+
+  // ─── GENERATE REPLY ───
+  function generateReply() {
+    if (generated) return;
+    const p = presets[currentPreset];
+    const replyText = p.reply;
+
+    document.getElementById('btn-generate').disabled = true;
+    document.getElementById('reply-placeholder').style.display = 'none';
+    document.getElementById('cursor').style.display = 'inline-block';
+    document.getElementById('ai-dot').className = 'ai-dot thinking';
+    document.getElementById('ai-status-text').textContent = 'AI が返信文を生成中...';
+    document.getElementById('reply-text').textContent = '';
+
+    let i = 0;
+    const speed = 18;
+    const el = document.getElementById('reply-text');
+
+    const interval = setInterval(() => {
+      el.textContent += replyText[i];
+      i++;
+      // auto-scroll
+      const box = document.getElementById('reply-box');
+      box.scrollTop = box.scrollHeight;
+      if (i >= replyText.length) {
+        clearInterval(interval);
+        document.getElementById('cursor').style.display = 'none';
+        document.getElementById('ai-dot').className = 'ai-dot done';
+        document.getElementById('ai-status-text').textContent = '返信文の生成が完了しました';
+        document.getElementById('btn-to-slack').classList.add('visible');
+        generated = true;
+      }
+    }, speed);
+  }
+
+  // ─── GO TO SLACK ───
+  function goToSlack() {
+    const p = presets[currentPreset];
+    document.getElementById('slack-from').textContent = p.from;
+    document.getElementById('slack-subject').textContent = p.subject;
+    document.getElementById('slack-preview').textContent = p.reply;
+
+    // reset actions
+    document.getElementById('slack-actions').style.display = 'flex';
+    document.getElementById('slack-block').style.display = 'block';
+
+    // update sidebar
+    document.getElementById('sidebar-channel').classList.add('has-notif');
+
+    showScreen(2);
+
+    // show bot message with delay
+    setTimeout(() => {
+      const msg = document.getElementById('slack-bot-msg');
+      msg.style.display = 'flex';
+      msg.classList.add('fade-in');
+      const msgs = document.getElementById('slack-messages');
+      msgs.scrollTop = msgs.scrollHeight;
+    }, 400);
+  }
+
+  // ─── SLACK ACTIONS ───
+  function approveEmail() {
+    document.getElementById('slack-actions').style.display = 'none';
+    document.getElementById('slack-preview').style.display = 'none';
+    document.querySelector('.slack-block-label').style.display = 'none';
+
+    const success = document.createElement('div');
+    success.className = 'slack-success fade-in';
+    success.innerHTML = `
+      <div class="slack-success-icon">✅</div>
+      <div>
+        <div class="slack-success-text">承認済み・メール送信完了</div>
+        <div class="slack-success-sub">返信メールが正常に送信されました　10:33</div>
+      </div>`;
+    document.getElementById('slack-block').appendChild(success);
+
+    // remove notification badge
+    document.getElementById('sidebar-channel').classList.remove('has-notif');
+  }
+
+  function editEmail() {
+    const preview = document.getElementById('slack-preview');
+    const current = preview.textContent;
+    preview.style.display = 'none';
+
+    const textarea = document.createElement('textarea');
+    textarea.value = current;
+    textarea.style.cssText = `
+      width: 100%; min-height: 160px; background: #1a1d21;
+      border: 1px solid #4a9eff; border-radius: 4px; padding: 12px;
+      color: #eee; font-size: 13px; line-height: 1.7;
+      resize: vertical; margin-bottom: 10px; outline: none;
+      font-family: inherit;`;
+    document.getElementById('slack-block').insertBefore(textarea, document.getElementById('slack-actions'));
+
+    // replace buttons
+    const actions = document.getElementById('slack-actions');
+    actions.innerHTML = `
+      <button class="slack-btn slack-btn-approve" onclick="sendEdited(this)">✅ この内容で送信</button>
+      <button class="slack-btn slack-btn-reject" onclick="cancelEdit(this)">キャンセル</button>`;
+  }
+
+  function sendEdited(btn) {
+    const block = document.getElementById('slack-block');
+    const textarea = block.querySelector('textarea');
+    if (textarea) textarea.remove();
+    approveEmail();
+  }
+
+  function cancelEdit(btn) {
+    const block = document.getElementById('slack-block');
+    const textarea = block.querySelector('textarea');
+    if (textarea) textarea.remove();
+    document.getElementById('slack-preview').style.display = 'block';
+    document.getElementById('slack-actions').innerHTML = `
+      <button class="slack-btn slack-btn-approve" onclick="approveEmail()">✅ 承認して送信</button>
+      <button class="slack-btn slack-btn-edit" onclick="editEmail()">✏️ 編集</button>
+      <button class="slack-btn slack-btn-reject" onclick="rejectEmail()">❌ 却下</button>`;
+  }
+
+  function rejectEmail() {
+    document.getElementById('slack-actions').style.display = 'none';
+    document.getElementById('slack-preview').style.display = 'none';
+    document.querySelector('.slack-block-label').style.display = 'none';
+
+    const rejected = document.createElement('div');
+    rejected.className = 'slack-success fade-in';
+    rejected.style.background = 'rgba(231,76,60,0.1)';
+    rejected.style.borderColor = 'rgba(231,76,60,0.3)';
+    rejected.innerHTML = `
+      <div class="slack-success-icon">❌</div>
+      <div>
+        <div class="slack-success-text" style="color:#e74c3c;">却下されました</div>
+        <div class="slack-success-sub">この返信案は使用されませんでした</div>
+      </div>`;
+    document.getElementById('slack-block').appendChild(rejected);
+    document.getElementById('sidebar-channel').classList.remove('has-notif');
+  }
+
+  // ─── INIT ───
+  selectPreset(0);
+</script>
+</body>
+</html>

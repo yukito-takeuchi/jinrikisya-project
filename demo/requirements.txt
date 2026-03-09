@@ -1,0 +1,4 @@
+flask
+anthropic
+slack-bolt
+python-dotenv
