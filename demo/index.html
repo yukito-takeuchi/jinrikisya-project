@@ -490,6 +490,395 @@
       from { opacity: 0; transform: translateY(8px); }
       to { opacity: 1; transform: translateY(0); }
     }
+
+    /* ══════════════════════════════════════════════════
+       DEMO 3: Gmail + Google Calendar
+    ══════════════════════════════════════════════════ */
+    #screen3 {
+      height: calc(100vh - 57px);
+      background: #f6f8fc;
+      color: #202124;
+    }
+    .demo3-wrap {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      height: 100%;
+    }
+
+    /* ── Gmail side ── */
+    .gmail-wrap {
+      display: flex;
+      background: #f6f8fc;
+      border-right: 1px solid #dadce0;
+      overflow: hidden;
+    }
+    .gmail-sidebar {
+      width: 200px;
+      padding: 8px 0;
+      flex-shrink: 0;
+    }
+    .gmail-compose {
+      margin: 8px 12px 16px;
+      padding: 16px 20px;
+      background: #fff;
+      border-radius: 16px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.15);
+      font-size: 14px;
+      font-weight: 500;
+      color: #202124;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .gmail-compose-icon { font-size: 20px; }
+    .gmail-nav-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 6px 16px;
+      border-radius: 0 16px 16px 0;
+      font-size: 14px;
+      color: #202124;
+      cursor: pointer;
+      margin-right: 8px;
+    }
+    .gmail-nav-item:hover { background: #e8eaed; }
+    .gmail-nav-item.active {
+      background: #d3e3fd;
+      font-weight: 600;
+    }
+    .gmail-nav-icon { font-size: 18px; width: 22px; text-align: center; }
+    .gmail-nav-count {
+      margin-left: auto;
+      font-size: 12px;
+      color: #202124;
+      font-weight: 600;
+    }
+
+    /* Gmail main area */
+    .gmail-main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      background: #fff;
+      border-radius: 16px;
+      margin: 8px 8px 8px 0;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+    }
+    .gmail-toolbar {
+      padding: 8px 12px;
+      border-bottom: 1px solid #e0e0e0;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .gmail-toolbar-btn {
+      padding: 6px 10px;
+      border: none;
+      background: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 13px;
+      color: #444;
+    }
+    .gmail-toolbar-btn:hover { background: #f1f3f4; }
+
+    /* Email list */
+    .gmail-list { flex: 1; overflow-y: auto; }
+    .gmail-email-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 16px;
+      border-bottom: 1px solid #f1f3f4;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .gmail-email-row:hover { background: #f1f3f4; box-shadow: inset 1px 0 0 #dadce0, inset -1px 0 0 #dadce0; }
+    .gmail-email-row.selected { background: #c2d9ff; }
+    .gmail-email-row.unread .gmail-sender { font-weight: 700; }
+    .gmail-email-row.unread .gmail-subject { font-weight: 700; }
+    .gmail-email-row.active-booking { border-left: 3px solid #1a73e8; }
+    .gmail-star { font-size: 16px; color: #ccc; flex-shrink: 0; }
+    .gmail-star.starred { color: #f4b400; }
+    .gmail-sender { font-size: 13px; color: #202124; min-width: 120px; }
+    .gmail-snippet { flex: 1; font-size: 13px; display: flex; gap: 6px; overflow: hidden; }
+    .gmail-subject { color: #202124; white-space: nowrap; }
+    .gmail-preview { color: #5f6368; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .gmail-time { font-size: 12px; color: #5f6368; flex-shrink: 0; }
+    .gmail-unread-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: #1a73e8;
+      flex-shrink: 0;
+    }
+
+    /* Gmail detail view */
+    .gmail-detail {
+      display: none;
+      flex-direction: column;
+      height: 100%;
+      overflow: hidden;
+    }
+    .gmail-detail.visible { display: flex; }
+    .gmail-list-view { display: flex; flex-direction: column; height: 100%; }
+    .gmail-list-view.hidden { display: none; }
+
+    .gmail-detail-header {
+      padding: 16px 20px 8px;
+      border-bottom: 1px solid #e0e0e0;
+    }
+    .gmail-detail-subject {
+      font-size: 20px;
+      font-weight: 400;
+      color: #202124;
+      margin-bottom: 12px;
+    }
+    .gmail-detail-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .gmail-detail-avatar {
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      background: #1a73e8;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+    .gmail-detail-from { font-size: 14px; font-weight: 600; color: #202124; }
+    .gmail-detail-addr { font-size: 12px; color: #5f6368; }
+    .gmail-detail-time { margin-left: auto; font-size: 12px; color: #5f6368; }
+    .gmail-detail-body {
+      flex: 1;
+      padding: 20px;
+      font-size: 14px;
+      line-height: 1.8;
+      color: #202124;
+      overflow-y: auto;
+      white-space: pre-wrap;
+    }
+    .gmail-detail-tags {
+      padding: 8px 20px;
+      display: flex;
+      gap: 8px;
+    }
+    .gmail-tag {
+      padding: 2px 10px;
+      border-radius: 12px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .gmail-tag-booking { background: #e8f0fe; color: #1a73e8; }
+    .gmail-tag-note { background: #fce8e6; color: #d93025; }
+    .gmail-tag-auto { background: #e6f4ea; color: #137333; }
+
+    /* AI判定バー */
+    .gmail-ai-bar {
+      padding: 12px 20px;
+      background: #f8f9fa;
+      border-top: 1px solid #e0e0e0;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .gmail-ai-status {
+      font-size: 13px;
+      color: #5f6368;
+      flex: 1;
+    }
+    .gmail-ai-status.analyzing { color: #1a73e8; font-weight: 500; }
+    .gmail-ai-status.done-auto { color: #137333; font-weight: 600; }
+    .gmail-ai-status.done-reply { color: #e37400; font-weight: 600; }
+    .btn-gmail-ai {
+      padding: 9px 20px;
+      background: #1a73e8;
+      color: #fff;
+      border: none;
+      border-radius: 4px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .btn-gmail-ai:hover { background: #1557b0; }
+    .btn-gmail-ai:disabled { background: #ccc; cursor: not-allowed; }
+    .btn-gmail-to-slack {
+      padding: 9px 20px;
+      background: none;
+      color: #1a73e8;
+      border: 1px solid #1a73e8;
+      border-radius: 4px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      display: none;
+      transition: all 0.2s;
+    }
+    .btn-gmail-to-slack:hover { background: #e8f0fe; }
+    .btn-gmail-to-slack.visible { display: block; }
+
+    /* ── Google Calendar side ── */
+    .gcal-wrap {
+      display: flex;
+      flex-direction: column;
+      background: #fff;
+      padding: 0;
+      overflow: hidden;
+    }
+    .gcal-header {
+      display: flex;
+      align-items: center;
+      padding: 12px 16px;
+      border-bottom: 1px solid #dadce0;
+      gap: 12px;
+    }
+    .gcal-logo {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 18px;
+      color: #5f6368;
+    }
+    .gcal-logo-icon {
+      width: 32px; height: 32px;
+      background: #1a73e8;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-size: 16px;
+      font-weight: 700;
+    }
+    .gcal-month-nav {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-left: auto;
+    }
+    .gcal-nav-btn {
+      width: 28px; height: 28px;
+      border: none;
+      background: none;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 16px;
+      color: #5f6368;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .gcal-nav-btn:hover { background: #f1f3f4; }
+    .gcal-month-label { font-size: 15px; font-weight: 500; color: #202124; min-width: 80px; text-align: center; }
+
+    .gcal-grid {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      padding: 0 8px 8px;
+      overflow: hidden;
+    }
+    .gcal-weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      text-align: center;
+      padding: 6px 0;
+    }
+    .gcal-wd {
+      font-size: 11px;
+      font-weight: 500;
+      color: #70757a;
+      text-transform: uppercase;
+    }
+    .gcal-days {
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      grid-template-rows: repeat(5, 1fr);
+      gap: 1px;
+    }
+    .gcal-day {
+      border: 1px solid transparent;
+      border-radius: 4px;
+      padding: 4px 4px 2px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-height: 60px;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .gcal-day:hover { background: #f1f3f4; }
+    .gcal-day.today .gcal-day-num {
+      background: #1a73e8;
+      color: #fff;
+      border-radius: 50%;
+      width: 24px; height: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .gcal-day.other-month .gcal-day-num { color: #b0b3b8; }
+    .gcal-day-num {
+      font-size: 12px;
+      font-weight: 400;
+      color: #202124;
+      width: 24px; height: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .gcal-event {
+      font-size: 10px;
+      padding: 1px 5px;
+      border-radius: 3px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-weight: 500;
+    }
+    .gcal-event-blue { background: #d2e3fc; color: #1a73e8; }
+    .gcal-event-green { background: #d7f0db; color: #137333; }
+    .gcal-event-new {
+      background: #1a73e8;
+      color: #fff;
+      animation: calEventPop 0.5s cubic-bezier(0.34,1.56,0.64,1) forwards;
+    }
+    @keyframes calEventPop {
+      from { opacity: 0; transform: scale(0.5); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    /* 判定結果バナー */
+    .gcal-result-banner {
+      margin: 8px 8px 0;
+      padding: 12px 16px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      display: none;
+      align-items: center;
+      gap: 10px;
+    }
+    .gcal-result-banner.auto {
+      background: #e6f4ea;
+      color: #137333;
+      border: 1px solid #a8d5b5;
+    }
+    .gcal-result-banner.reply {
+      background: #fef7e0;
+      color: #e37400;
+      border: 1px solid #fcd577;
+    }
+    .gcal-result-banner.visible { display: flex; }
   </style>
 </head>
 <body>
@@ -501,6 +890,7 @@
   <nav class="step-nav">
     <button class="step-btn active" onclick="showScreen(1)">① AI返信文生成</button>
     <button class="step-btn" onclick="showScreen(2)">② Slack承認フロー</button>
+    <button class="step-btn" onclick="showScreen(3)">③ カレンダー自動連携</button>
   </nav>
 </header>
 
@@ -643,6 +1033,135 @@
 
       <div class="slack-inputbar">
         <div class="slack-input-box">#メール対応 にメッセージを送信する</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════
+     SCREEN 3: Gmail + Google Calendar 自動連携
+══════════════════════════════════════════════════ -->
+<div id="screen3" class="screen">
+  <div class="demo3-wrap">
+
+    <!-- LEFT: Gmail -->
+    <div class="gmail-wrap">
+      <!-- Sidebar -->
+      <div class="gmail-sidebar">
+        <div class="gmail-compose"><span class="gmail-compose-icon">✏️</span>作成</div>
+        <div class="gmail-nav-item active"><span class="gmail-nav-icon">📥</span>受信トレイ<span class="gmail-nav-count">3</span></div>
+        <div class="gmail-nav-item"><span class="gmail-nav-icon">⭐</span>スター付き</div>
+        <div class="gmail-nav-item"><span class="gmail-nav-icon">🕐</span>スヌーズ中</div>
+        <div class="gmail-nav-item"><span class="gmail-nav-icon">📤</span>送信済み</div>
+        <div class="gmail-nav-item"><span class="gmail-nav-icon">📝</span>下書き</div>
+      </div>
+
+      <!-- Main -->
+      <div class="gmail-main">
+        <!-- List view -->
+        <div class="gmail-list-view" id="g3-list-view">
+          <div class="gmail-toolbar">
+            <button class="gmail-toolbar-btn">☑</button>
+            <button class="gmail-toolbar-btn">🔄</button>
+            <button class="gmail-toolbar-btn">⋮</button>
+          </div>
+          <div class="gmail-list">
+            <!-- Row A: 備考なし -->
+            <div class="gmail-email-row unread active-booking" onclick="selectBookingEmail(0)">
+              <div class="gmail-unread-dot"></div>
+              <span class="gmail-star">☆</span>
+              <span class="gmail-sender">裏方予約システム</span>
+              <div class="gmail-snippet">
+                <span class="gmail-subject">【新規予約】3月20日 14:00〜 鈴木様（2名）</span>
+                <span class="gmail-preview"> - ご予約ありがとうございます。以下の内容でご確認...</span>
+              </div>
+              <span class="gmail-time">10:24</span>
+            </div>
+            <!-- Row B: 備考あり -->
+            <div class="gmail-email-row unread active-booking" onclick="selectBookingEmail(1)">
+              <div class="gmail-unread-dot"></div>
+              <span class="gmail-star">☆</span>
+              <span class="gmail-sender">裏方予約システム</span>
+              <div class="gmail-snippet">
+                <span class="gmail-subject">【新規予約】3月22日 10:00〜 山本様（4名）</span>
+                <span class="gmail-preview"> - ご予約ありがとうございます。備考：桜の見えるコースを希望...</span>
+              </div>
+              <span class="gmail-time">09:51</span>
+            </div>
+            <!-- 既存メール（背景） -->
+            <div class="gmail-email-row">
+              <div style="width:8px;flex-shrink:0"></div>
+              <span class="gmail-star starred">⭐</span>
+              <span class="gmail-sender">田中 裕一（NHK）</span>
+              <div class="gmail-snippet">
+                <span class="gmail-subject">Re: 撮影取材のご相談</span>
+                <span class="gmail-preview"> - ありがとうございます！詳細をお送りします...</span>
+              </div>
+              <span class="gmail-time">昨日</span>
+            </div>
+            <div class="gmail-email-row">
+              <div style="width:8px;flex-shrink:0"></div>
+              <span class="gmail-star">☆</span>
+              <span class="gmail-sender">山田 健太（ABC）</span>
+              <div class="gmail-snippet">
+                <span class="gmail-subject">社員旅行のお見積もりについて</span>
+                <span class="gmail-preview"> - ご提案ありがとうございます。20名での予約...</span>
+              </div>
+              <span class="gmail-time">3月8日</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Detail view -->
+        <div class="gmail-detail" id="g3-detail-view">
+          <div class="gmail-detail-header">
+            <button onclick="backToList()" style="border:none;background:none;cursor:pointer;font-size:18px;color:#5f6368;margin-bottom:8px;">← 戻る</button>
+            <div class="gmail-detail-subject" id="g3-detail-subject"></div>
+            <div class="gmail-detail-meta">
+              <div class="gmail-detail-avatar" id="g3-detail-avatar"></div>
+              <div>
+                <div class="gmail-detail-from" id="g3-detail-from"></div>
+                <div class="gmail-detail-addr" id="g3-detail-addr"></div>
+              </div>
+              <div class="gmail-detail-time">2026年3月11日 10:24</div>
+            </div>
+          </div>
+          <div class="gmail-detail-tags" id="g3-detail-tags"></div>
+          <div class="gmail-detail-body" id="g3-detail-body"></div>
+          <div class="gmail-ai-bar">
+            <div class="gmail-ai-status" id="g3-ai-status">AIが備考欄を解析します</div>
+            <button class="btn-gmail-ai" id="g3-btn-analyze" onclick="analyzeBooking()">AIが判定する</button>
+            <button class="btn-gmail-to-slack" id="g3-btn-slack" onclick="goToSlackFromCal()">Slackに送信 →</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT: Google Calendar -->
+    <div class="gcal-wrap">
+      <div class="gcal-header">
+        <div class="gcal-logo">
+          <div class="gcal-logo-icon">31</div>
+          カレンダー
+        </div>
+        <div class="gcal-month-nav">
+          <button class="gcal-nav-btn">‹</button>
+          <span class="gcal-month-label">2026年3月</span>
+          <button class="gcal-nav-btn">›</button>
+        </div>
+      </div>
+
+      <div class="gcal-result-banner" id="gcal-banner"></div>
+
+      <div class="gcal-grid">
+        <div class="gcal-weekdays">
+          <div class="gcal-wd">日</div><div class="gcal-wd">月</div>
+          <div class="gcal-wd">火</div><div class="gcal-wd">水</div>
+          <div class="gcal-wd">木</div><div class="gcal-wd">金</div>
+          <div class="gcal-wd">土</div>
+        </div>
+        <div class="gcal-days" id="gcal-days"></div>
       </div>
     </div>
 
@@ -927,6 +1446,247 @@ Tokyo Rikisha`
 
   // ─── INIT ───
   selectPreset(0);
+
+  // ══════════════════════════════════════════════════
+  // DEMO 3: Gmail + Google Calendar
+  // ══════════════════════════════════════════════════
+
+  const bookingEmails = [
+    {
+      subject: "【新規予約】3月20日 14:00〜 鈴木様（2名）",
+      from: "裏方予約システム",
+      addr: "noreply@uragata-system.jp",
+      avatarLetter: "裏",
+      avatarColor: "#1a73e8",
+      hasNote: false,
+      calDay: 20,
+      calLabel: "14:00 鈴木様 2名",
+      body: `【新規予約のお知らせ】
+
+予約日時：2026年3月20日（金）14:00〜15:00
+お客様名：鈴木 太郎 様
+人数：2名
+コース：浅草スタンダード（60分）
+金額：14,000円
+
+────────────────
+備考欄：（なし）
+────────────────
+
+上記内容でご予約を承りました。
+詳細はマイページよりご確認ください。
+
+裏方予約システム`
+    },
+    {
+      subject: "【新規予約】3月22日 10:00〜 山本様（4名）",
+      from: "裏方予約システム",
+      addr: "noreply@uragata-system.jp",
+      avatarLetter: "裏",
+      avatarColor: "#1a73e8",
+      hasNote: true,
+      calDay: 22,
+      calLabel: "10:00 山本様 4名",
+      body: `【新規予約のお知らせ】
+
+予約日時：2026年3月22日（日）10:00〜11:30
+お客様名：山本 花子 様
+人数：4名（大人2名・子供2名）
+コース：浅草スタンダード（60分）
+金額：28,000円
+
+────────────────
+備考欄：桜の見えるコースを希望します。
+子供も楽しめるようにしていただけると嬉しいです。
+────────────────
+
+上記内容でご予約を承りました。
+詳細はマイページよりご確認ください。
+
+裏方予約システム`
+    }
+  ];
+
+  let currentBooking = null;
+  let calInitialized = false;
+
+  // カレンダーを描画
+  function buildCalendar() {
+    if (calInitialized) return;
+    calInitialized = true;
+    const days = document.getElementById('gcal-days');
+    days.innerHTML = '';
+
+    // 2026年3月: 1日=日曜日
+    const startDay = 0; // 日曜始まり
+    const daysInMonth = 31;
+    const totalCells = 35;
+
+    // 既存イベント
+    const existingEvents = {
+      5:  [{ label: "予約 13:00 田中様", cls: "gcal-event-blue" }],
+      8:  [{ label: "撮影 NHK", cls: "gcal-event-green" }],
+      12: [{ label: "予約 10:00 佐藤様", cls: "gcal-event-blue" }, { label: "予約 15:00 伊藤様", cls: "gcal-event-blue" }],
+      15: [{ label: "予約 11:00 高橋様", cls: "gcal-event-blue" }],
+      18: [{ label: "社員旅行 ABC社", cls: "gcal-event-green" }],
+    };
+
+    for (let i = 0; i < totalCells; i++) {
+      const dayNum = i - startDay + 1;
+      const cell = document.createElement('div');
+      cell.className = 'gcal-day';
+
+      if (dayNum < 1 || dayNum > daysInMonth) {
+        const num = dayNum < 1 ? 28 + dayNum : dayNum - daysInMonth;
+        cell.classList.add('other-month');
+        cell.innerHTML = `<div class="gcal-day-num">${num}</div>`;
+      } else {
+        if (dayNum === 11) cell.classList.add('today');
+        const numDiv = `<div class="gcal-day-num">${dayNum}</div>`;
+        let eventsHtml = '';
+        if (existingEvents[dayNum]) {
+          existingEvents[dayNum].forEach(e => {
+            eventsHtml += `<div class="gcal-event ${e.cls}">${e.label}</div>`;
+          });
+        }
+        cell.innerHTML = numDiv + eventsHtml;
+        cell.id = `gcal-day-${dayNum}`;
+      }
+      days.appendChild(cell);
+    }
+  }
+
+  // メールを選択してdetail viewへ
+  function selectBookingEmail(idx) {
+    currentBooking = bookingEmails[idx];
+    const b = currentBooking;
+
+    document.getElementById('g3-detail-subject').textContent = b.subject;
+    document.getElementById('g3-detail-from').textContent = b.from;
+    document.getElementById('g3-detail-addr').textContent = b.addr;
+    document.getElementById('g3-detail-body').textContent = b.body;
+    document.getElementById('g3-detail-avatar').textContent = b.avatarLetter;
+    document.getElementById('g3-detail-avatar').style.background = b.avatarColor;
+
+    // タグ
+    const tags = document.getElementById('g3-detail-tags');
+    tags.innerHTML = `<span class="gmail-tag gmail-tag-booking">予約メール</span>`;
+    if (b.hasNote) {
+      tags.innerHTML += `<span class="gmail-tag gmail-tag-note">備考あり</span>`;
+    } else {
+      tags.innerHTML += `<span class="gmail-tag gmail-tag-auto">備考なし</span>`;
+    }
+
+    // reset
+    document.getElementById('g3-ai-status').textContent = 'AIが備考欄を解析します';
+    document.getElementById('g3-ai-status').className = 'gmail-ai-status';
+    document.getElementById('g3-btn-analyze').disabled = false;
+    document.getElementById('g3-btn-analyze').textContent = 'AIが判定する';
+    document.getElementById('g3-btn-slack').classList.remove('visible');
+    document.getElementById('gcal-banner').className = 'gcal-result-banner';
+
+    // show detail
+    document.getElementById('g3-list-view').classList.add('hidden');
+    document.getElementById('g3-detail-view').classList.add('visible');
+
+    buildCalendar();
+  }
+
+  function backToList() {
+    document.getElementById('g3-list-view').classList.remove('hidden');
+    document.getElementById('g3-detail-view').classList.remove('visible');
+  }
+
+  // AI判定ロジック
+  function analyzeBooking() {
+    const btn = document.getElementById('g3-btn-analyze');
+    const status = document.getElementById('g3-ai-status');
+    btn.disabled = true;
+
+    // step1: 解析中
+    status.textContent = '🔍 備考欄を解析中...';
+    status.className = 'gmail-ai-status analyzing';
+
+    setTimeout(() => {
+      if (!currentBooking.hasNote) {
+        // → カレンダー自動登録
+        status.textContent = '✅ 備考欄なし → Googleカレンダーに自動登録';
+        status.className = 'gmail-ai-status done-auto';
+        btn.textContent = '登録済み';
+
+        // カレンダーにイベント追加
+        setTimeout(() => addCalendarEvent(currentBooking), 400);
+
+        // バナー表示
+        setTimeout(() => {
+          const banner = document.getElementById('gcal-banner');
+          banner.className = 'gcal-result-banner auto visible';
+          banner.innerHTML = `✅ <strong>自動登録完了</strong>：${currentBooking.calLabel} をカレンダーに追加しました。返信不要。`;
+        }, 900);
+
+      } else {
+        // → 返信フロー
+        status.textContent = '⚠️ 備考欄に要望あり → 返信が必要です';
+        status.className = 'gmail-ai-status done-reply';
+        btn.textContent = '判定済み';
+        document.getElementById('g3-btn-slack').classList.add('visible');
+
+        // バナー表示
+        const banner = document.getElementById('gcal-banner');
+        banner.className = 'gcal-result-banner reply visible';
+        banner.innerHTML = `⚠️ <strong>要返信</strong>：備考欄に「${currentBooking.body.match(/備考欄：(.+)/)?.[1] ?? '要望'}」→ Slackで返信案を作成`;
+      }
+    }, 1600);
+  }
+
+  // カレンダーにイベントを追加するアニメーション
+  function addCalendarEvent(booking) {
+    const cell = document.getElementById(`gcal-day-${booking.calDay}`);
+    if (!cell) return;
+    const ev = document.createElement('div');
+    ev.className = 'gcal-event gcal-event-new';
+    ev.textContent = booking.calLabel;
+    cell.appendChild(ev);
+  }
+
+  // SlackデモへGo（デモ②のSlack画面を流用）
+  function goToSlackFromCal() {
+    const b = currentBooking;
+    // Slack画面のデータをセット
+    document.getElementById('slack-from').textContent = b.from + ' <' + b.addr + '>';
+    document.getElementById('slack-subject').textContent = b.subject;
+    document.getElementById('slack-preview').textContent =
+`山本様
+
+この度はご予約いただき、誠にありがとうございます！
+桜の見えるコースのご希望、承りました。
+
+3月下旬は桜のシーズンまっさかりで、最高のタイミングですね。
+お子様にも楽しんでいただけるよう、眺めの良いスポットを
+たっぷりご案内できるコースをご用意いたします。
+
+お会いできることを楽しみにしております！
+
+東京力車
+西尾竜太`;
+
+    document.getElementById('slack-actions').style.display = 'flex';
+    document.getElementById('slack-actions').innerHTML = `
+      <button class="slack-btn slack-btn-approve" onclick="approveEmail()">✅ 承認して送信</button>
+      <button class="slack-btn slack-btn-edit" onclick="editEmail()">✏️ 編集</button>
+      <button class="slack-btn slack-btn-reject" onclick="rejectEmail()">❌ 却下</button>`;
+    document.querySelector('.slack-block-label').style.display = 'block';
+    document.getElementById('slack-preview').style.display = 'block';
+    document.getElementById('sidebar-channel').classList.add('has-notif');
+
+    showScreen(2);
+    setTimeout(() => {
+      const msg = document.getElementById('slack-bot-msg');
+      msg.style.display = 'flex';
+      msg.classList.add('fade-in');
+      document.getElementById('slack-messages').scrollTop = 9999;
+    }, 400);
+  }
 </script>
 </body>
 </html>
